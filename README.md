@@ -26,13 +26,13 @@ USB webcam
    │
    ├─► [CPU] QR order scan (OpenCV) ─► state machine (IDLE / PACKING)
    │
-   ├─► [NPU*] YOLOv8n detection, every frame
+   ├─► [CPU] letterbox 640x640 ─► [NPU] YOLOv8n + NMS on ASUS UGen300, every frame
    │        └─► [CPU] ByteTrack + box-ROI counter ─► order verifier
    │
    └─► [CPU] ring-buffer recorder ─► per-order clip ─► SQLite evidence index
 
-* Stage I runs the detector on the laptop CPU (Ultralytics).
-  Stage II moves it to the ASUS UGen300 (Hailo-10H) through boxwitness/detector.py.
+--backend hailo : detector runs on the ASUS UGen300 (Hailo-10H) via HailoRT 5.5.0
+--backend cpu   : same detector on the host CPU via Ultralytics (Stage I baseline)
 ```
 
 **Cascade design.** The detector is small and runs every frame. Heavier work (the Stage II SKU-embedding model) runs only when an event happens, such as an item entering the box. This keeps the always-on cost low enough for a 2.5 W USB accelerator.
@@ -60,10 +60,13 @@ boxwitness/config.py    all tunable parameters
 boxwitness/counter.py   tracking-based counting
 boxwitness/orders.py    order loading, state machine, verification
 boxwitness/recorder.py  pre-roll ring buffer, clip writer, SQLite index
-boxwitness/detector.py  inference backends (Ultralytics now, Hailo planned)
+boxwitness/detector.py  backend selection (CPU / UGen300)
+boxwitness/hailo_backend.py  UGen300 backend: letterbox, HailoRT inference, NMS parsing, ByteTrack
 boxwitness/ui.py        overlay drawn on screen and burned into clips
 tools/make_qr.py       generate a QR image per order
+tools/hailo_probe.py   one-frame check of the UGen300 backend (writes probe.jpg)
 tests/test_logic.py    unit tests for counting, verification and state machine
+tests/test_hailo_backend.py  unit tests for letterbox, box mapping, NMS parsing, tracking
 ```
 
 ## Quick start (Windows, Python 3.10–3.12)
@@ -94,6 +97,34 @@ python search.py --all
 Other sources: `python app.py --source 1` (second camera) or `python app.py --source demo.mp4`.
 
 **Detector classes.** The Stage I model is COCO-pretrained, so demo orders use COCO classes that are easy to find at home: `bottle`, `cup`, `cell phone`, `scissors`, `book`, `remote`. Edit `orders.json` to match what you have.
+
+## Running on the ASUS UGen300 (Hailo-10H)
+
+1. Install **HailoRT 5.5.0 for Windows** from the Hailo Developer Zone (free registration).
+   In the installer, enable **Python Package (pyHailoRT)**; it is off by default. Reboot.
+2. If `hailortcli scan` reports incompatible firmware, update it:
+   `hailo_usb_loader fw-update` (run PowerShell as administrator).
+3. Install pyHailoRT into the virtual environment:
+
+```powershell
+pip install (Get-ChildItem "C:\Program Files\HailoRT\python\*cp312*win_amd64.whl").FullName
+```
+
+4. Download the pre-compiled YOLOv8n for Hailo-10H (Hailo Model Zoo v5.5.0, must match HailoRT 5.5.0):
+
+```powershell
+mkdir models
+Invoke-WebRequest -Uri "https://hailo-model-zoo.s3.eu-west-2.amazonaws.com/ModelZoo/Compiled/v5.5.0/hailo10h/yolov8n.hef" -OutFile "models\yolov8n.hef"
+```
+
+5. Check one frame, then run the app on the accelerator:
+
+```powershell
+python tools/hailo_probe.py
+python app.py --backend hailo
+```
+
+The overlay shows `AI: UGen300 (Hailo-10H)` and `metrics.csv` records the backend used.
 
 ## Tests and metrics
 
@@ -128,7 +159,7 @@ BoxWitness aims at the gap between them: item verification for small sellers who
 
 - The COCO detector recognises generic categories ("bottle"), not specific products. Few-shot SKU matching is planned for Stage II.
 - Hands and box flaps can hide items. Camera placement and the N-frame rule reduce this.
-- Stage I has not run on the UGen300 yet; the Hailo backend is a documented stub.
+- SKU-level matching (Stage II plan, week 3) is not implemented yet; counting uses COCO classes.
 
 ## License
 

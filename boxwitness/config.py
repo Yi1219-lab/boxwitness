@@ -11,9 +11,14 @@ class Config:
     frame_height: int = 720
 
     # --- Detection (stage 1, always-on) --------------------------------
+    backend: str = "cpu"              # "cpu" (Ultralytics) or "hailo" (ASUS UGen300)
+    hef_path: str = "models/yolov8n.hef"  # Hailo Model Zoo v5.5.0, Hailo-10H
     model_path: str = "yolov8n.pt"    # COCO-pretrained, auto-downloaded on first run
     imgsz: int = 640
-    conf: float = 0.35
+    conf: float = 0.25
+    # Only recognise items that appear in orders.json (the seller's catalogue),
+    # so out-of-catalogue labels such as "vase" can never be counted.
+    restrict_to_catalog: bool = True
     tracker: str = "bytetrack.yaml"   # Ultralytics built-in ByteTrack config
     ignore_classes: tuple = ("person", "dining table", "chair", "couch", "bed")
 

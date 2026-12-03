@@ -7,3 +7,5 @@ qr/
 *.db
 metrics.csv
 *.pt
+models/
+probe.jpg

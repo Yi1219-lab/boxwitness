@@ -21,7 +21,7 @@ import cv2
 
 from boxwitness.config import Config
 from boxwitness.counter import BoxCounter
-from boxwitness.detector import UltralyticsDetector
+from boxwitness.detector import HailoDetector, UltralyticsDetector
 from boxwitness.orders import PackingStateMachine, State, load_orders, verify
 from boxwitness.recorder import ClipRecorder, EvidenceIndex
 from boxwitness.ui import draw, draw_banner
@@ -75,7 +75,7 @@ def roi_to_px(roi, W, H):
     return (x1 * W, y1 * H, x2 * W, y2 * H)
 
 
-def write_metrics(path, infer_ms, loop_ms):
+def write_metrics(path, infer_ms, loop_ms, backend=""):
     if not infer_ms:
         return None
     def pct(xs, p):
@@ -88,6 +88,7 @@ def write_metrics(path, infer_ms, loop_ms):
         "infer_ms_p95": pct(infer_ms, 95),
         "loop_ms_mean": statistics.mean(loop_ms),
         "fps_mean": 1000.0 / statistics.mean(loop_ms),
+        "backend": backend,
         "host": f"{platform.system()} {platform.machine()} {platform.processor()}".strip(),
     }
     with open(path, "w", newline="", encoding="utf-8") as f:
@@ -103,13 +104,25 @@ def main():
     ap.add_argument("--source", default=cfg.source)
     ap.add_argument("--model", default=cfg.model_path)
     ap.add_argument("--orders", default=cfg.orders_path)
+    ap.add_argument("--backend", choices=["cpu", "hailo"], default=cfg.backend,
+                    help="cpu = Ultralytics on the host CPU, hailo = ASUS UGen300 (Hailo-10H)")
+    ap.add_argument("--hef", default=cfg.hef_path)
     ap.add_argument("--headless", action="store_true")
     args = ap.parse_args()
 
     orders = load_orders(args.orders)
     order_queue = list(orders.keys())
     fsm = PackingStateMachine(orders)
-    det = UltralyticsDetector(args.model, cfg.imgsz, cfg.conf, cfg.tracker, cfg.ignore_classes)
+    catalog = sorted({item for items in orders.values() for item in items})
+    allowed = catalog if cfg.restrict_to_catalog else None
+    if args.backend == "hailo":
+        det = HailoDetector(args.hef, cfg.conf, cfg.ignore_classes, allowed_classes=allowed)
+    else:
+        det = UltralyticsDetector(args.model, cfg.imgsz, cfg.conf, cfg.tracker, cfg.ignore_classes,
+                                  allowed_classes=allowed)
+    if allowed:
+        print(f"[CATALOG] recognising only: {', '.join(allowed)}")
+    print(f"[BACKEND] {det.name}")
     qr = cv2.QRCodeDetector()
     index = EvidenceIndex(cfg.db_path)
 
@@ -177,7 +190,7 @@ def main():
         # 4) overlay + evidence recording
         show_banner = banner if time.time() < banner_until else None
         vis = draw(frame, roi_px, dets, fsm.state.value, fsm.session,
-                   counter.counts, show_banner, fps_ema, infer_ms)
+                   counter.counts, show_banner, fps_ema, infer_ms, det.name)
         recorder.push(vis)
 
         if not args.headless:
@@ -201,7 +214,9 @@ def main():
     apply(fsm.force_finish(), prev)
     cap.release()
     cv2.destroyAllWindows()
-    summary = write_metrics(cfg.metrics_path, infer_ms_list, loop_ms_list)
+    if hasattr(det, "close"):
+        det.close()
+    summary = write_metrics(cfg.metrics_path, infer_ms_list, loop_ms_list, det.name)
     if summary:
         print("[METRIC] " + ", ".join(f"{k}={v:.1f}" if isinstance(v, float) else f"{k}={v}"
                                       for k, v in summary.items()))

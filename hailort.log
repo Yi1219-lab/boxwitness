@@ -1,0 +1,86 @@
+[2026-12-03 15:11:18.207] [20964] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: NONE, multi_process_service: false
+[2026-12-03 15:12:12.115] [30404] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:25:30.047] [15188] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:34:24.252] [8568] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:34:24.353] [8568] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:34:24.353] [8568] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:34:24.637] [8568] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:34:24.637] [8568] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:34:24.638] [8568] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:34:29.898] [8568] [HailoRT] [error] [usb_host_side.cpp:100] [hailort::UsbControlCommunication::read] CHECK failed - Control transfer failed or partial LIBUSB_ERROR_IO: expected 4 bytes, got -1 (id: 0x02)
+[2026-12-03 15:34:29.899] [8568] [HailoRT] [error] [usb_host_side.cpp:115] [hailort::UsbControlCommunication::transfer] CHECK_SUCCESS failed with status=HAILO_LIBUSB_FAILURE(98) - 
+[2026-12-03 15:34:29.899] [8568] [HailoRT] [error] [usb_host_side.cpp:392] [hailort::UsbSessionHostSide::close] Failed to send close message: HAILO_LIBUSB_FAILURE(98)
+[2026-12-03 15:34:29.899] [8568] [HailoRT] [error] [rpc_connection.cpp:195] [hailort::RpcConnection::close] Failed to close session, status = HAILO_LIBUSB_FAILURE(98)
+[2026-12-03 15:34:29.903] [8568] [HailoRT] [error] [configured_infer_model_hrpc_client.cpp:619] [hailort::ConfiguredInferModelHrpcClient::request_shutdown] CHECK failed - Lost communication with the server. This may happen if VDevice is released while the CIM is in use.
+[2026-12-03 15:39:21.159] [9040] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:39:21.265] [9040] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:39:21.265] [9040] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:39:21.532] [9040] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:39:21.532] [9040] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:39:21.535] [9040] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:47:32.804] [26296] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:47:32.899] [26296] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:47:32.899] [26296] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:47:33.151] [26296] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:47:33.151] [26296] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:47:33.154] [26296] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:48:17.827] [17060] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:48:17.908] [17060] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:48:17.908] [17060] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:48:18.158] [17060] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:48:18.158] [17060] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:48:18.159] [17060] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:50:51.731] [18340] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:50:51.815] [18340] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:50:51.816] [18340] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:50:52.067] [18340] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:50:52.067] [18340] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:50:52.068] [18340] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8n
+[2026-12-03 15:51:10.899] [21188] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:51:11.019] [21188] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:51:11.019] [21188] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:51:11.284] [21188] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:51:11.284] [21188] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:51:11.300] [21188] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:52:34.449] [8196] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:52:34.576] [8196] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:52:34.576] [8196] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:52:34.841] [8196] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:52:34.841] [8196] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:52:34.842] [8196] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:56:59.834] [18384] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:56:59.960] [18384] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:56:59.960] [18384] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:57:00.224] [18384] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:57:00.224] [18384] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:57:00.226] [18384] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:58:37.061] [13916] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 15:58:37.183] [13916] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:58:37.183] [13916] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:58:37.449] [13916] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:58:37.449] [13916] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 15:58:37.450] [13916] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:02:59.636] [18004] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 16:02:59.769] [18004] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:02:59.769] [18004] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:03:00.034] [18004] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:03:00.034] [18004] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:03:00.035] [18004] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:07:06.962] [13816] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 16:07:07.085] [13816] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:07:07.085] [13816] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:07:07.350] [13816] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:07:07.350] [13816] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:07:07.352] [13816] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:09:49.469] [14032] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 16:09:49.593] [14032] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:09:49.593] [14032] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:09:49.858] [14032] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:09:49.858] [14032] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:09:49.859] [14032] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:11:15.594] [21864] [HailoRT] [info] [vdevice.cpp:229] [hailort::VDevice::create] Creating vdevice with params: device_count: 1, scheduling_algorithm: ROUND_ROBIN, multi_process_service: false
+[2026-12-03 16:11:15.716] [21864] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:11:15.716] [21864] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:11:15.983] [21864] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:11:15.983] [21864] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s
+[2026-12-03 16:11:15.985] [21864] [HailoRT] [info] [hef.cpp:2016] [hailort::Hef::Impl::get_network_group_and_network_name] No name was given. Addressing all networks of default network_group: yolov8s

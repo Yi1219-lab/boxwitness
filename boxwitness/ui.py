@@ -13,7 +13,8 @@ def _panel(img, x, y, w, h, alpha=0.55):
     img[y:y + h, x:x + w] = cv2.addWeighted(sub, 1 - alpha, sub * 0, alpha, 0)
 
 
-def draw(frame, roi_px, dets, state, session, counts, banner=None, fps=0.0, infer_ms=0.0):
+def draw(frame, roi_px, dets, state, session, counts, banner=None, fps=0.0, infer_ms=0.0,
+         backend=""):
     x1, y1, x2, y2 = map(int, roi_px)
     roi_color = GREEN if state == "PACKING" else GRAY
     cv2.rectangle(frame, (x1, y1), (x2, y2), roi_color, 2)
@@ -38,11 +39,13 @@ def draw(frame, roi_px, dets, state, session, counts, banner=None, fps=0.0, infe
             lines.append(f" [!!] {item}: {got}/0")
     else:
         lines.append("Scan an order QR to start")
+    if backend:
+        lines.append(f"AI: {backend}")
     lines.append(f"{fps:4.1f} FPS | infer {infer_ms:5.1f} ms")
     lines.append(time.strftime("%Y-%m-%d %H:%M:%S"))
 
     h = 28 * len(lines) + 16
-    _panel(frame, 10, 10, 360, h)
+    _panel(frame, 10, 10, 400, h)
     for i, t in enumerate(lines):
         cv2.putText(frame, t, (22, 40 + 28 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.62, WHITE, 2)
 
