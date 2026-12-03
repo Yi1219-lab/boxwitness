@@ -15,7 +15,7 @@ Online sellers lose money on "item missing" disputes. Many already film their pa
 ## What BoxWitness does
 
 1. **Scan**: the packer shows the order's QR code. A clip starts recording, including 2 s of pre-roll.
-2. **Count**: a YOLOv8n detector plus ByteTrack counts each item as it moves into the box region.
+2. **Count**: a YOLOv8s detector (on the ASUS UGen300) plus ByteTrack counts each item as it moves into the box region.
 3. **Verify**: counted items are compared with the order. `PASS`, `MISSING`, `EXTRA` or `MISMATCH` is shown on screen.
 4. **Index**: one clip per order, with the verdict burned into the video, stored in SQLite and searchable by order ID.
 
@@ -26,16 +26,16 @@ USB webcam
    │
    ├─► [CPU] QR order scan (OpenCV) ─► state machine (IDLE / PACKING)
    │
-   ├─► [CPU] letterbox 640x640 ─► [NPU] YOLOv8n + NMS on ASUS UGen300, every frame
+   ├─► [CPU] letterbox 640x640 ─► [NPU] YOLOv8s on ASUS UGen300, every frame (18.9 ms)
    │        └─► [CPU] ByteTrack + box-ROI counter ─► order verifier
    │
    └─► [CPU] ring-buffer recorder ─► per-order clip ─► SQLite evidence index
 
 --backend hailo : detector runs on the ASUS UGen300 (Hailo-10H) via HailoRT 5.5.0
---backend cpu   : same detector on the host CPU via Ultralytics (Stage I baseline)
+--backend cpu   : same detector on the host CPU via Ultralytics (baseline for comparison)
 ```
 
-**Cascade design.** The detector is small and runs every frame. Heavier work (the Stage II SKU-embedding model) runs only when an event happens, such as an item entering the box. This keeps the always-on cost low enough for a 2.5 W USB accelerator.
+**Cascade design.** The detector is small and runs every frame. Heavier work (the planned SKU-embedding model) will run only when an event happens, such as an item entering the box. This keeps the always-on cost low enough for a 2.5 W USB accelerator.
 
 ### Counting rule (`boxwitness/counter.py`)
 
@@ -76,7 +76,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 python tools/make_qr.py          # writes qr/ORD-1001.png ...
-python app.py                    # webcam 0; first run downloads yolov8n.pt
+python app.py                    # CPU backend, webcam 0; first run downloads yolov8s.pt
 ```
 
 macOS / Linux: use `source .venv/bin/activate` instead.
@@ -96,7 +96,7 @@ python search.py --all
 
 Other sources: `python app.py --source 1` (second camera) or `python app.py --source demo.mp4`.
 
-**Detector classes.** The Stage I model is COCO-pretrained, so demo orders use COCO classes that are easy to find at home: `bottle`, `cup`, `cell phone`, `scissors`, `book`, `remote`. Edit `orders.json` to match what you have.
+**Detector classes.** The detector is COCO-pretrained, so demo orders use COCO classes that are easy to find at home: `bottle`, `cup`, `cell phone`, `scissors`, `book`, `remote`. Edit `orders.json` to match what you have.
 
 ## Running on the ASUS UGen300 (Hailo-10H)
 
@@ -110,41 +110,78 @@ Other sources: `python app.py --source 1` (second camera) or `python app.py --so
 pip install (Get-ChildItem "C:\Program Files\HailoRT\python\*cp312*win_amd64.whl").FullName
 ```
 
-4. Download the pre-compiled YOLOv8n for Hailo-10H (Hailo Model Zoo v5.5.0, must match HailoRT 5.5.0):
+4. Download the pre-compiled YOLOv8s for Hailo-10H (Hailo Model Zoo v5.5.0, must match HailoRT 5.5.0). `yolov8n.hef` from the same folder also works with `--hef`:
 
 ```powershell
 mkdir models
-Invoke-WebRequest -Uri "https://hailo-model-zoo.s3.eu-west-2.amazonaws.com/ModelZoo/Compiled/v5.5.0/hailo10h/yolov8n.hef" -OutFile "models\yolov8n.hef"
+Invoke-WebRequest -Uri "https://hailo-model-zoo.s3.eu-west-2.amazonaws.com/ModelZoo/Compiled/v5.5.0/hailo10h/yolov8s.hef" -OutFile "models\yolov8s.hef"
 ```
 
 5. Check one frame, then run the app on the accelerator:
 
 ```powershell
 python tools/hailo_probe.py
-python app.py --backend hailo
+python app.py --backend hailo          # uses models/yolov8s.hef
+python app.py --backend cpu            # same app on the CPU, for comparison
 ```
 
 The overlay shows `AI: UGen300 (Hailo-10H)` and `metrics.csv` records the backend used.
 
-## Tests and metrics
+## Performance (measured)
+
+Same Windows laptop (Intel 12th-gen CPU, USB 3.1 Type-C port), same app, same YOLOv8s model at 640 × 640, switching only `--backend`. Figures are from `metrics.csv`, one recorded order session per backend.
+
+| YOLOv8s, 640 × 640 | UGen300 (`--backend hailo`) | Laptop CPU (`--backend cpu`) | Speed-up |
+|---|---|---|---|
+| Inference, median (p50) | **18.9 ms** | 69.6 ms | 3.7× |
+| Inference, p95 | **19.7 ms** | 82.7 ms | 4.2× |
+| Whole loop per frame (mean) | **41.1 ms** | 100.2 ms | 2.4× |
+| End-to-end frame rate | **24.3 FPS** | 10.0 FPS | 2.4× |
+| Order verdict | PASS | PASS | |
+
+- **Design target is 15 FPS per station.** Only the UGen300 path meets it.
+- **Tail latency.** On the NPU, p95 is 0.8 ms above the median; on the CPU it is 13 ms above. Steadier frame timing makes the N-frame counting rule more reliable.
+- **Where the rest of the loop goes.** With the NPU, inference is 19 of the 41 ms per frame. The remainder is camera capture (the webcam delivers at most 30 FPS), QR decoding, drawing and video writing on the host. The NPU is no longer the bottleneck.
+- A second CPU session (the MISSING scenario) gave 69.6 ms p50 and 10.8 FPS, consistent with the first.
+
+**Throughput vs latency.** `hailortcli run2` reports **159 FPS** for YOLOv8n on our UGen300 over USB. That is pipelined throughput, with many frames in flight. The app sends one frame at a time and waits for the result, so per-frame latency is what limits it: about 15.5 ms for YOLOv8n and 18.9 ms for YOLOv8s. For comparison, the Hailo Model Zoo lists 375 FPS for YOLOv8n on Hailo-10H over PCIe.
+
+**Not measured yet.** Item-count accuracy on a labelled test set, alert latency, and power at the wall. The 2.5 W figure is the ASUS specification.
+
+## Model information
+
+| | |
+|---|---|
+| Detector | YOLOv8s, COCO-pretrained (80 classes) |
+| UGen300 model file | `yolov8s.hef`, pre-compiled for Hailo-10H by the Hailo Model Zoo v5.5.0 (quantized) |
+| Runtime | HailoRT 5.5.0 for Windows, firmware 5.5.0, pyHailoRT `InferModel` API, batch 1 |
+| Input | 640 × 640 × 3 RGB, letterboxed (padding value 114) |
+| Output | `HAILO NMS BY CLASS`, FLOAT32: per class up to 100 boxes of `[ymin, xmin, ymax, xmax, score]`, normalised |
+| Host post-processing | confidence ≥ 0.25 → keep only catalogue classes → class-agnostic NMS (IoU 0.7) → ByteTrack |
+| CPU baseline | Same YOLOv8s weights (`yolov8s.pt`) in Ultralytics / PyTorch, FP32 |
+
+**Why YOLOv8s, not YOLOv8n.** With YOLOv8n, a bottle held in the hand was often detected as a "cell phone". YOLOv8s fixed most of these errors and costs only about 3 ms more per frame on the NPU. On the CPU the same switch would have pushed the frame rate further below target.
+
+**Why catalogue restriction and class-agnostic NMS.** One cup was sometimes detected as both "cup" and "vase" at the same time and counted twice. Suppressing overlapping boxes across classes, and only accepting classes that appear in `orders.json`, removed the duplicates.
+
+## Tests
 
 ```powershell
 pip install pytest
 python -m pytest -q tests
 ```
 
-On exit, `app.py` writes `metrics.csv` with mean, p50 and p95 inference time and end-to-end FPS.
+15 unit tests: counting rule, verification, state machine, letterbox and box mapping, NMS output parsing, and tracking. On exit, `app.py` writes `metrics.csv` with mean, p50 and p95 inference time, loop time, FPS and the backend used.
 
-Measured on a 2-vCPU x86 machine, CPU only, YOLOv8n at 640 px: about 80 ms median detection + tracking time per frame and about 10 FPS end to end. This compute cost is what the Hailo-10H removes in Stage II.
+## Status
 
-## Stage II plan (UGen300)
-
-| Week | Work |
+| Part | Status |
 |---|---|
-| Nov 6–12 | HailoRT setup, YOLOv8n HEF from the Hailo Model Zoo, measure FPS and latency over USB |
-| Nov 13–19 | Implement `HailoDetector` behind the existing backend interface; build a 20-product test set |
-| Nov 20–26 | Event-triggered SKU embedding on the NPU; occlusion handling; packer UI |
-| Nov 27–Dec 4 | Field test at a real seller's packing desk; report accuracy, power, retrieval time |
+| Full loop: QR → count → verify → clip → search | Done |
+| Detector on the UGen300 (`--backend hailo`) | Done, measured above |
+| Side-by-side CPU baseline (`--backend cpu`) | Done |
+| SKU-level matching (few-shot embeddings on the NPU) | Not built yet |
+| Field test at a real packing desk; accuracy and power | Not done yet |
 
 ## Related products
 
@@ -157,9 +194,10 @@ BoxWitness aims at the gap between them: item verification for small sellers who
 
 ## Known limitations
 
-- The COCO detector recognises generic categories ("bottle"), not specific products. Few-shot SKU matching is planned for Stage II.
+- The COCO detector recognises generic categories ("bottle"), not specific products. Few-shot SKU matching is planned but not built.
 - Hands and box flaps can hide items. Camera placement and the N-frame rule reduce this.
-- SKU-level matching (Stage II plan, week 3) is not implemented yet; counting uses COCO classes.
+- A hand-held item can still be misclassified; placing items with a short pause outside the box first helps the tracker.
+- Performance figures come from one session per backend on one laptop, not a long benchmark.
 
 ## License
 

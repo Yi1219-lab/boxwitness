@@ -40,7 +40,7 @@ def grab_webcam(index=0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--hef", default="models/yolov8n.hef")
+    ap.add_argument("--hef", default="models/yolov8s.hef")
     ap.add_argument("--image")
     ap.add_argument("--conf", type=float, default=0.25)
     ap.add_argument("--orders", default="orders.json",

@@ -12,8 +12,8 @@ class Config:
 
     # --- Detection (stage 1, always-on) --------------------------------
     backend: str = "cpu"              # "cpu" (Ultralytics) or "hailo" (ASUS UGen300)
-    hef_path: str = "models/yolov8n.hef"  # Hailo Model Zoo v5.5.0, Hailo-10H
-    model_path: str = "yolov8n.pt"    # COCO-pretrained, auto-downloaded on first run
+    hef_path: str = "models/yolov8s.hef"  # Hailo Model Zoo v5.5.0, Hailo-10H
+    model_path: str = "yolov8s.pt"    # COCO-pretrained, auto-downloaded on first run
     imgsz: int = 640
     conf: float = 0.25
     # Only recognise items that appear in orders.json (the seller's catalogue),
